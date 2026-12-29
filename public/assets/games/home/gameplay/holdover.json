@@ -5,8 +5,12 @@
   "width": 1280,
   "height": 720,
   "fps": 12,
-  "source": "/embedded-games/holdover/index.html",
-  "method": "Actual local game runtime captured with Playwright; silent H.264 with restrained contrast/saturation grading.",
-  "sha256": "6d59d91c08c4085f5419934e36fc59214951fad3e12ee97ec818557949bdd399",
-  "bytes": 622527
+  "source": "/play/holdover?localPreview=holdover",
+  "method": "Local Holdover runtime recorded in Games Web with Playwright and encoded as silent H.264.",
+  "sha256": "39141bb117ecc32db31ba44323ed0023d843857819fe725d18bad22e6c49ceb9",
+  "bytes": 2534313,
+  "sourceNotices": [
+    "/games/holdover/PROVENANCE.json",
+    "/games/holdover/provenance.json"
+  ]
 }

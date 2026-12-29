@@ -11,6 +11,7 @@ import type {GameLauncherProps} from '../../components/game-launcher';
 import {defaultPresentation, presentationKey, readPresentation} from '../retro/presentation';
 import styles from './bundled-game.module.css';
 import {loadGameArtifact,frameDocument} from './artifact-host.mjs';
+import {gameCatalogue} from '../game-catalogue';
 type BootstrapWindow = Window & {__STATOZ_BUNDLE_BOOT__?: (session:string,child:Window)=>string|null};
 /** launch is passed to the bundle as boot data; onExit replaces the default return to Games. */
 type BundledGameProps = GameLauncherProps & {launch?: Readonly<Record<string, unknown>>; onExit?: () => void};
@@ -67,7 +68,8 @@ function AccountGameBundle({game, entry, account, launch, onExit}: BundledGamePr
     };
     window.addEventListener('message', receive);
     const abort = new AbortController();
-    void loadGameArtifact(game, process.env.NEXT_PUBLIC_GAME_CATALOGUE_URL || 'https://pai45.github.io/statoz-next-games-web/game-library/catalogue.json', abort.signal).then(async ({html,entry:artifact,root:artifactRoot,entryRoot}: {html:string,entry:{saveSchema:number},root:string,entryRoot:string}) => {
+    const catalogue = gameCatalogue(game);
+    void loadGameArtifact(game, catalogue, abort.signal).then(async ({html,entry:artifact,root:artifactRoot,entryRoot}: {html:string,entry:{saveSchema:number},root:string,entryRoot:string}) => {
       if(invalidSave || artifact.saveSchema !== 1){if(active)setError('Saved progress needs a compatible game version. It has been preserved.');return;}
       const boot={...save,presentation,sessionId,origin:location.origin,query:query.current,entryRoot,assetRoot:artifactRoot+'games/'+game+'/',artifactRoot,...(launchData.current?{launch:launchData.current}:{})};
       bootText=JSON.stringify(boot);if(active&&element){element.srcdoc=frameDocument(html,boot);}

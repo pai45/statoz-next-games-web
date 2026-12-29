@@ -1,7 +1,6 @@
 ﻿import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
-import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {gameForHref, gameRegistry, sportGameDecks} from '../src/mocks/games';
 import {gameSportFor} from '../src/mocks/games/sport-decks';
@@ -18,27 +17,17 @@ test('Holdover is a playable isolated Archery game alongside Longbow', () => {
   assert.equal(gameCoverPath('holdover'), '/assets/games/covers/launch-2026-11-06/holdover.webp');
 });
 
-test('supplied gameplay modules match source or documented engine overrides', () => {
-  const source = JSON.parse(fs.readFileSync('src/features/games/holdover/source/SOURCE.json', 'utf8'));
-  const modules = source.files.filter((file: {path: string}) => file.path.startsWith('src/game/'));
-  assert.equal(modules.length, 24);
-  for (const file of modules) {
-    const bytes = fs.readFileSync(path.join('src/features/games/holdover/source', file.path));
-    assert.equal(createHash('sha256').update(bytes).digest('hex'), source.localOverrides?.[file.path]?.sha256 ?? file.sha256, file.path);
-  }
-});
-
-test('the full runtime and fonts are embedded without remote runtime dependencies', () => {
-  const html = fs.readFileSync('public/embedded-games/holdover/index.html', 'utf8');
-  assert.ok(html.length > 1_000_000, 'full bundled React and Three.js runtime');
-  assert.ok(html.includes('data-game="holdover"'));
-  assert.ok(html.includes('Back to Archery'));
-  assert.ok(html.includes('parent.__STATOZ_BUNDLE_BOOT__'));
-  assert.ok(html.includes('data:font/ttf;base64,'));
-  assert.ok(!html.includes('fonts.googleapis.com'));
-  assert.ok(!/<script[^>]+src=/.test(html));
-  assert.ok(!/@import\s/.test(html));
-  const manifest = JSON.parse(fs.readFileSync('public/embedded-games/manifest.json', 'utf8'));
-  assert.equal(manifest.games.find((game: {id: string}) => game.id === 'holdover').sport, 'archery');
+// Source integrity and offline bundle validation live with the game in statoz-games.
+test('the Web preview corresponds to the Holdover launch and matches the media catalogue', () => {
+  const root = 'public/assets/games/home/gameplay/';
+  const clip = JSON.parse(fs.readFileSync(root + 'holdover.json', 'utf8'));
+  const catalogue = JSON.parse(fs.readFileSync(root + 'PROVENANCE.json', 'utf8'));
+  assert.deepEqual(clip, catalogue.assets.find((item: {gameId:string}) => item.gameId === 'holdover'));
+  assert.equal(new URL(clip.source, 'http://localhost').pathname, gameRegistry.holdover.href);
+  assert.equal(clip.file, 'holdover.mp4');
+  const bytes = fs.readFileSync(root + clip.file);
+  assert.equal(clip.bytes, bytes.length);
+  assert.equal(clip.sha256, createHash('sha256').update(bytes).digest('hex'));
+  assert.equal(bytes.toString('ascii', 4, 8), 'ftyp');
 });
 

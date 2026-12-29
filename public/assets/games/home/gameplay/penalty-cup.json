@@ -5,8 +5,12 @@
   "width": 1280,
   "height": 720,
   "fps": 12,
-  "source": "/embedded-games/penalty-cup/index.html",
-  "method": "Actual local game runtime captured with Playwright; silent H.264 with restrained contrast/saturation grading.",
-  "sha256": "3d1fe7b441b5a764156e91d27b04bc60bdf111f6053fa17a8c52cb015466a92f",
-  "bytes": 1306560
+  "source": "/play/penalty-cup",
+  "method": "Recorded from the local Games Web Penalty Cup match with Playwright. France vs Scotland, both shooting and keeping. Silent H.264.",
+  "sha256": "d31f3585c5b7fcd59ca9221a7b932ad98641f9b2a20b1f9734250dcf0cd48455",
+  "bytes": 2278098,
+  "sourceNotices": [
+    "/games/penalty-cup/PROVENANCE.json",
+    "/games/penalty-cup/provenance.json"
+  ]
 }
